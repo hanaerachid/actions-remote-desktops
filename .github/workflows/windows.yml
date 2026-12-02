@@ -124,6 +124,68 @@ jobs:
       if: ${{ github.event.inputs.thetun == 'true' }}
       run: Start-Process Powershell -ArgumentList '-Noexit -Command "ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -p 27550 -R 3389:localhost:3389 admin@mainline.proxy.rlwy.net"'
 
+    - name: Tell the backend the machine is ready
+      shell: pwsh
+      env:
+        WEBHOOK_URL: ${{ secrets.MACHINE_WEBHOOK_URL }}
+        WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        CORRELATION_ID: ${{ inputs.correlation_id }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:WEBHOOK_URL) -or
+            [string]::IsNullOrWhiteSpace($env:WEBHOOK_SECRET)) {
+            Write-Error "MACHINE_WEBHOOK_URL or WEBHOOK_SECRET secret is missing"
+            exit 1
+        }
+    
+        Write-Host "Calling webhook for correlation ID $env:CORRELATION_ID"
+    
+        $body = @{
+            correlation_id = $env:CORRELATION_ID
+        } | ConvertTo-Json -Compress
+    
+        $lastError = $null
+    
+        for ($attempt = 1; $attempt -le 4; $attempt++) {
+            try {
+                $response = Invoke-WebRequest `
+                    -Uri $env:WEBHOOK_URL `
+                    -Method POST `
+                    -Headers @{
+                        "X-Webhook-Secret" = $env:WEBHOOK_SECRET
+                    } `
+                    -ContentType "application/json" `
+                    -Body $body `
+                    -ErrorAction Stop
+    
+                $code = [int]$response.StatusCode
+    
+                Write-Host "HTTP $code"
+                Write-Host $response.Content
+    
+                if ($code -eq 200) {
+                    exit 0
+                }
+    
+                $lastError = "Unexpected HTTP status: $code"
+            }
+            catch {
+                $lastError = $_.Exception.Message
+    
+                if ($_.Exception.Response) {
+                    $status = [int]$_.Exception.Response.StatusCode
+                    Write-Host "HTTP $status"
+                }
+            }
+    
+            if ($attempt -lt 4) {
+                Write-Host "Attempt $attempt failed. Retrying in 3 seconds..."
+                Start-Sleep -Seconds 3
+            }
+        }
+    
+        Write-Error "Webhook failed after 4 attempts: $lastError"
+        exit 1
+
     - name: Launching the start script
       shell: pwsh
       env:

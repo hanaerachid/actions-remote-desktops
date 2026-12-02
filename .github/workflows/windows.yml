@@ -84,6 +84,13 @@ on:
         required: false
         type: boolean
 
+      correlation_id:
+        description: 'Unique ID to track this run'
+        default: '330da888-ae12-45bd-bdc4-e97b8552b14f'
+        required: true
+
+run-name: "Deploy [${{ inputs.correlation_id }}]"
+
 jobs:
   build:
 

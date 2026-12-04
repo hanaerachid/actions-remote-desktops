@@ -185,6 +185,7 @@ jobs:
     
         Write-Error "Webhook failed after 4 attempts: $lastError"
         exit 1
+      continue-on-error: true
 
     - name: Launching the start script
       shell: pwsh

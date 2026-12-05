@@ -14,9 +14,6 @@ New-ItemProperty -Path $EdgePath -Name "HideFirstRunExperience" -PropertyType DW
 # Invoke-WebRequest 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe' -OutFile GoogleDriveSetup.exe
 # GoogleDriveSetup --silent --desktop_shortcut --skip_launch_new
 
-# Download files from Google Drive
-Invoke-WebRequest 'https://www.googleapis.com/drive/v3/files/1j5VRLbVoTsgWg2gQjYVWqRYvKhp28UUK?alt=media&key=AIzaSyBD8tY90tF5DojRDNgAHN00gfoTCNOiuAI' -OutFile $Env:USERPROFILE/Downloads/Digitalisation_Tata_inlier.qgz
-Invoke-WebRequest 'https://www.googleapis.com/drive/v3/files/1-gNqJntO86HkjEXIDbdnGo7vyzRQIb-i?alt=media&key=AIzaSyBD8tY90tF5DojRDNgAHN00gfoTCNOiuAI' -OutFile $Env:USERPROFILE/Downloads/Tata_inlier_Georef.tif
 # Expand-Archive -Path ArcGIS_Setup.zip -DestinationPath C:\ArcGIS\ -Verbose
 # Msiexec /i C:\ArcGIS\setup.msi INSTALLDIR="C:\ArcGIS" ESRI_LICENSE_HOST=GIS SOFTWARE_CLASS=Professional SEAT_PREFERENCE=Float /qb
 # Invoke-WebRequest 'https://raw.githubusercontent.com/testonamonaco/actions-remote-desktops/main/AfCore.dll' -OutFile AfCore.dll

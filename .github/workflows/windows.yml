@@ -44,13 +44,13 @@ on:
 
       office:
         description: 'Download Office 2024?'
-        default: false
+        default: true
         required: false
         type: boolean
 
       qgis:
         description: 'Install QGIS?'
-        default: true
+        default: false
         required: false
         type: boolean
 
@@ -66,9 +66,15 @@ on:
         required: false
         type: boolean
 
+      opencode:
+        description: 'Install OpenCode?'
+        default: true
+        required: false
+        type: boolean
+
       vscode:
         description: 'Install VSCode?'
-        default: true
+        default: false
         required: false
         type: boolean
 
@@ -241,6 +247,13 @@ jobs:
       run: |
         choco install zerotier-one | Out-Null
         zerotier-cli join ${{ github.event.inputs.network }}
+      continue-on-error: true
+
+    - name: OpenCode Installation.
+      if: ${{ github.event.inputs.opencode == 'true' }}
+      run: |
+        choco install opencode | Out-Null
+        choco install opencode-desktop | Out-Null
       continue-on-error: true
 
     - name: VSCode Installation.

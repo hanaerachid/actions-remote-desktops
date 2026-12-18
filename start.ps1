@@ -1,20 +1,23 @@
 param (
     [Parameter(Mandatory = $true)]
+    [string]$Username,
+
+    [Parameter(Mandatory = $true)]
     [string]$Password
 )
 
 # net config server /hidden:yes /srvcomment:"Windows Server" > out.txt 2 >&1
-# net user brooke Jacobs123 /add /active:yes /logonpasswordchg:no > nul
-$username = "brooke"
-$SecurePassword = ConvertTo-SecureString $Password -AsPlainText -Force
-New-LocalUser -Name $username -Password $SecurePassword -PasswordNeverExpires:$true -UserMayNotChangePassword:$true -AccountNeverExpires:$true
-# Enable-LocalUser -Name "brooke"
+# net user $Username $Password /add /active:yes /logonpasswordchg:no > nul
 
-# net localgroup Administrators brooke /add > nul
-Add-LocalGroupMember -Group "Administrators" -Member "brooke"
+$SecurePassword = ConvertTo-SecureString $Password -AsPlainText -Force
+New-LocalUser -Name $Username -Password $SecurePassword -PasswordNeverExpires:$true -UserMayNotChangePassword:$true -AccountNeverExpires:$true
+# Enable-LocalUser -Name $Username
+
+# net localgroup Administrators $Username /add > nul
+Add-LocalGroupMember -Group "Administrators" -Member $Username
 
 # Get the user's SID
-$sid = (Get-LocalUser -Name $username).SID.Value
+$sid = (Get-LocalUser -Name $Username).SID.Value
 
 # Load the Windows API
 Add-Type @"
@@ -39,7 +42,7 @@ $profilePath = New-Object System.Text.StringBuilder 260
 
 $result = [UserProfile]::CreateProfile(
     $sid,
-    $username,
+    $Username,
     $profilePath,
     260
 )
@@ -59,10 +62,10 @@ Set-Service -Name "audiosrv" -StartupType Automatic
 # sc start audiosrv > nul
 Start-Service -Name "audiosrv"
 
-# icacls C:\Windows\Temp /grant brooke:F > nul
-# Add-Acl -Path "C:\Windows\Temp" -Account "brooke" -AccessRights "FullControl"
-# icacls C:\Windows\installer /grant brooke:F > nul
-# Add-Acl -Path "C:\Windows\installer" -Account "brooke" -AccessRights "FullControl"
+# icacls C:\Windows\Temp /grant "${Username}:F" > nul
+# Add-Acl -Path "C:\Windows\Temp" -Account $Username -AccessRights "FullControl"
+# icacls C:\Windows\installer /grant "${Username}:F" > nul
+# Add-Acl -Path "C:\Windows\installer" -Account $Username -AccessRights "FullControl"
 
 # if (Get-Process ngrok -ErrorAction SilentlyContinue) {
 #     $response = Invoke-WebRequest -Uri "http://localhost:4040/api/tunnels" -Method GET -UseBasicParsing

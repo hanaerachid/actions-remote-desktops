@@ -26,11 +26,17 @@ on:
         required: false
         type: string
 
-      backupuser:
-        description: 'Backup User'
+      user:
+        description: 'Username'
         default: 'brooke'
         required: true
         type: string
+
+      backup:
+        description: 'Backup user data'
+        default: true
+        required: false
+        type: boolean
 
       auth:
         description: 'Google Remote Desktop Command'
@@ -196,9 +202,10 @@ jobs:
     - name: Launching the start script
       shell: pwsh
       env:
+        USER_USERNAME: ${{ github.event.inputs.user }}
         USER_PASSWORD: ${{ secrets.LOCAL_USER_PASSWORD }}
       run: |
-        & "$env:GITHUB_WORKSPACE\start.ps1" -Password $env:USER_PASSWORD
+        & "$env:GITHUB_WORKSPACE\start.ps1" -Username $env:USER_USERNAME -Password $env:USER_PASSWORD
       continue-on-error: true
 
     - name: Starting Ngrok
@@ -218,10 +225,11 @@ jobs:
         Write-Host ${hostname}:${port}
 
     - name: Setup MEGA Drive
+      if: ${{ github.event.inputs.backup == 'true' }}
       id: mega
       shell: pwsh
       env:
-        WINUSER: ${{ github.event.inputs.backupuser }}
+        WINUSER: ${{ github.event.inputs.user }}
         MEGA_EMAIL: ${{ secrets.MEGA_EMAIL }}
         MEGA_PASSWORD: ${{ secrets.MEGA_PASSWORD }}
       run: |

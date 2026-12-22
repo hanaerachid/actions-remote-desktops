@@ -136,13 +136,10 @@ jobs:
       if: ${{ github.event.inputs.thetun == 'true' }}
       # run: Start-Process Powershell -ArgumentList '-Noexit -Command "ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -p 27550 -R 3389:localhost:3389 admin@mainline.proxy.rlwy.net"'
       run: |
-        Start-Process Powershell -ArgumentList @(
-          '-NoExit'
-          '-Command'
-          "
+        $script = {
           while ($true) {
             Write-Host "Starting THETUN..."
-  
+
             ssh -N `
               -o StrictHostKeyChecking=accept-new `
               -o ServerAliveInterval=30 `
@@ -151,11 +148,16 @@ jobs:
               -p 27550 `
               -R 3389:localhost:3389 `
               admin@mainline.proxy.rlwy.net
-  
-            Write-Host "SSH stopped. Restarting in 3 seconds..."
+
+            Write-Host "SSH stopped (exit code: $LASTEXITCODE). Restarting in 3 seconds..."
             Start-Sleep -Seconds 3
           }
-          "
+        }
+
+        Start-Process Powershell -ArgumentList @(
+          '-NoExit'
+          '-Command'
+          "& {$script}"
         )
 
     - name: Tell the backend the machine is ready
